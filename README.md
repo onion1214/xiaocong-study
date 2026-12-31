@@ -4,6 +4,13 @@
 
 依据人教版（2024年修订版）八年级上册和《义务教育物理课程标准（2022年版）》整理。
 
+## 在线访问
+
+- 公网网址：https://onion1214.github.io/xiaocong-study/
+- 仓库：https://github.com/onion1214/xiaocong-study
+- 以后修改后，运行本地部署脚本 `_deploy/deploy-github.mjs` 即可更新网站。
+- GitHub Pages 在国内访问可能较慢；离线版和局域网版仍然可用。
+
 ## 怎么打开
 
 1. 在 Windows 电脑上，进入 `物理闯关` 文件夹。
