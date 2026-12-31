@@ -2,9 +2,10 @@
 (function () {
   if (window.__XIAOCONG_UNSUPPORTED__) { return; }
   const DATA = window.APP_DATA;
+  const META = DATA.meta || {};
   const EX = window.PHYSICS_EXPERIMENTS || {};
   const DEMOS = window.PHYSICS_DEMOS || {};
-  const STORAGE_KEY = 'xiaocong_physics_v1';
+  const STORAGE_KEY = META.storageKey || 'xiaocong_physics_v1';
   const DAY = 86400000;
   const CHAPTER_MAP = {};
   const LESSON_MAP = {};
@@ -21,6 +22,8 @@
   const fmt = (v, n = 1) => Number(v).toFixed(n);
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function relatedLessonId(chapterId) {
+    const c = CHAPTER_MAP[chapterId];
+    if (c && c.relatedLesson) return c.relatedLesson;
     const map = { ch1: 'ch1-l4', ch2: 'ch2-l2', ch3: 'ch3-l2', ch4: 'ch4-l2', ch5: 'ch5-l3', ch6: 'ch6-l3' };
     return map[chapterId] || null;
   }
@@ -193,14 +196,14 @@
   const BADGES = [
     { id: 'start', name: '学习启程', icon: '🚀', desc: '学完第 1 个知识点', test: () => doneLessons() >= 1 },
     { id: 'five', name: '渐入佳境', icon: '🌱', desc: '学完 5 个知识点', test: () => doneLessons() >= 5 },
-    { id: 'half', name: '半程风景', icon: '⛰️', desc: '学完 14 个知识点', test: () => doneLessons() >= 14 },
+    { id: 'half', name: '半程风景', icon: '⛰️', desc: '学完 ' + Math.ceil(totalLessons() / 2) + ' 个知识点', test: () => doneLessons() >= Math.ceil(totalLessons() / 2) },
     { id: 'allLessons', name: '全册学完', icon: '🌟', desc: '学完全部知识点', test: () => doneLessons() >= totalLessons() && totalLessons() > 0 },
     { id: 'exp1', name: '实验新手', icon: '🧪', desc: '完成 1 个互动实验', test: () => experimentCount() >= 1 },
     { id: 'exp3', name: '实验达人', icon: '🔬', desc: '完成 3 个互动实验', test: () => experimentCount() >= 3 },
-    { id: 'expAll', name: '实验大师', icon: '🏆', desc: '完成全部 6 个互动实验', test: () => experimentCount() === DATA.chapters.length },
+    { id: 'expAll', name: '实验大师', icon: '🏆', desc: '完成全部 ' + DATA.chapters.length + ' 个互动实验', test: () => experimentCount() === DATA.chapters.length },
     { id: 'streak3', name: '连续学习', icon: '🔥', desc: '连续学习 3 天', test: () => computeStreak() >= 3 },
     { id: 'chapterDone', name: '一章通关', icon: '🎯', desc: '完整学完任意一章（知识点 + 实验）', test: () => DATA.chapters.some((c) => chapterStats(c.id).progress >= 100) },
-    { id: 'allDone', name: '物理小达人', icon: '🏅', desc: '6 章全部学完（知识点 + 实验）', test: () => DATA.chapters.every((c) => chapterStats(c.id).progress >= 100) }
+    { id: 'allDone', name: (META.subjectName || '学科') + '小达人', icon: '🏅', desc: DATA.chapters.length + ' 章全部学完（知识点 + 实验）', test: () => DATA.chapters.every((c) => chapterStats(c.id).progress >= 100) }
   ];
   function badgeCount() { return BADGES.filter((b) => b.test()).length; }
 
@@ -249,16 +252,18 @@
     const view = route.view;
     const activeHome = view === 'home' || view === 'chapter' || view === 'lesson';
     const link = (href, label, active) => "<a class='nav-link " + (active ? 'active' : '') + "' href='" + href + "'>" + label + '</a>';
-    return "<header class='site-header'><div class='header-inner'><a class='brand' href='#/home'><span class='brand-mark'>⚡</span><span class='brand-text'>小从同学<small>物理闯关 · 知识点讲解</small></span></a><nav class='nav'>" +
+    return "<header class='site-header'><div class='header-inner'><a class='brand' href='#/home'><span class='brand-mark'>⚡</span><span class='brand-text'>小从同学<small>" + (META.brandSub || ((META.subjectName || '学科') + '闯关 · 知识点讲解')) + "</small></span></a><nav class='nav'>" +
       link('#/home', '🏠 首页', activeHome) +
       "<button class='nav-link' data-action='open-full-mindmap'>🧠 思维导图</button>" +
       link('#/data', '⚙️ 数据', view === 'data') +
+      link('../index.html', '🏫 总站', false) +
       '</nav></div></header>';
   }
   function renderFooter() {
     return "<footer class='site-footer'><span>离线可用 · 进度只保存在这台设备</span><span>知识点讲解 · 动画演示 · 互动实验</span></footer>";
   }
   function render() {
+    if (META.pageTitle) document.title = META.pageTitle;
     cleanupExperiment();
     cleanupDemo();
     route = parseRoute();
@@ -328,7 +333,7 @@
         : "<a class='btn btn-ghost' href='#/chapter/" + next.chapter.id + "'>回本章知识点</a>";
     let suggestion = '';
     if (!next) {
-      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🎉</div><div><h3>全部知识点和实验都学完啦</h3><p>可以打开全册思维导图，把 6 章串起来；也可以挑一节自己最不熟的再复习。</p></div></div><div class='suggestion-actions'><button class='btn btn-primary btn-sm' data-action='open-full-mindmap'>打开全册导图</button></div></div>";
+      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🎉</div><div><h3>全部知识点和实验都学完啦</h3><p>可以打开全册思维导图，把 " + DATA.chapters.length + " 章串起来；也可以挑一节自己最不熟的再复习。</p></div></div><div class='suggestion-actions'><button class='btn btn-primary btn-sm' data-action='open-full-mindmap'>打开全册导图</button></div></div>";
     } else if (next.type === 'lesson') {
       suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🧭</div><div><h3>今天从这一节开始</h3><p>第" + next.chapter.number + "章 · 第" + (next.lesson.index + 1) + "节《" + next.lesson.title + "》，约 " + (next.lesson.minutes || 7) + " 分钟。先看讲解，再玩动画，最后跟着例子拆解。</p></div></div><div class='suggestion-actions'><a class='btn btn-primary btn-sm' href='#/chapter/" + next.chapter.id + "/lesson/" + next.lesson.id + "'>去看讲解</a><button class='btn btn-soft btn-sm' data-action='open-mindmap' data-chapter='" + next.chapter.id + "'>看本章导图</button></div></div>";
     } else {
@@ -340,13 +345,13 @@
       return "<div class='badge " + (ok ? '' : 'locked') + "'><div class='badge-icon'>" + b.icon + "</div><div><div class='badge-name'>" + b.name + "</div><div class='badge-desc'>" + b.desc + '</div></div></div>';
     }).join('');
     const howto = "<div class='howto-grid'>" +
-      "<div class='howto-card'><span class='howto-num'>1</span><div><h3>看讲解</h3><p>先弄懂“为什么”，再看公式和结论。</p></div></div>" +
+      "<div class='howto-card'><span class='howto-num'>1</span><div><h3>看讲解</h3><p>先弄懂“为什么”，再看要点和结论。</p></div></div>" +
       "<div class='howto-card'><span class='howto-num'>2</span><div><h3>玩动画</h3><p>拖动滑块、点击按钮，看现象怎么变。</p></div></div>" +
       "<div class='howto-card'><span class='howto-num'>3</span><div><h3>看例子</h3><p>跟着“下一步”拆解生活例子，再自己说一遍。</p></div></div>" +
     '</div>';
     return "<section class='hero'>" +
       '<div>' +
-        "<div class='eyebrow'>八年级上册 · 人教版（2024）· 知识点讲解</div>" +
+        "<div class='eyebrow'>" + (META.grade || '') + ' · ' + (META.editionShort || META.edition || '') + ' · 知识点讲解</div>' +
         "<h1>" + greeting() + '，小从同学 👋</h1>' +
         '<p>先别急着赶进度，把每个知识点看懂更重要。每节都有动画演示、生活例子和可以动手的小实验；看不懂的地方，就多拖一拖、多试几次。</p>' +
         "<div class='hero-actions'>" + primary + secondary + '</div>' +
@@ -360,11 +365,11 @@
       "<div class='hero-ring-wrap'><div class='progress-ring' style='--p:" + overall + "'><div class='progress-ring-inner'><strong>" + overall + "%</strong><span>总学习进度</span></div></div><div class='ring-caption'>看讲解、玩动画、做实验，<br>进度会一点点涨起来。</div></div>" +
     '</section>' +
     suggestion + howto +
-    "<div class='section-head'><div><h2 class='section-title'>学习地图</h2><p class='section-sub'>6 章 · " + total + " 个知识点 · " + DATA.chapters.length + " 个互动实验 · 每节都有动画演示</p></div><button class='text-link' data-action='open-full-mindmap'>全册思维导图 →</button></div>" +
+    "<div class='section-head'><div><h2 class='section-title'>学习地图</h2><p class='section-sub'>" + DATA.chapters.length + " 章 · " + total + " 个知识点 · " + DATA.chapters.length + " 个互动实验 · 每节都有动画演示</p></div><button class='text-link' data-action='open-full-mindmap'>全册思维导图 →</button></div>" +
     "<div class='chapter-grid'>" + cards + '</div>' +
     "<div class='feature-grid'>" +
-      "<div class='feature-card feature-amber'><div class='feature-icon'>🧪</div><div class='feature-body'><div class='eyebrow'>互动实验</div><h3>动手做，比只看更明白</h3><p>6 个实验都能调参数、拖滑块、看现象；完成实验会记录进度。</p><div class='feature-meta'>已完成 " + expDone + '/' + DATA.chapters.length + "</div></div><a class='btn btn-amber btn-sm' href='#/chapter/" + suggested + "/experiment'>去实验台</a></div>" +
-      "<div class='feature-card feature-blue'><div class='feature-icon'>🧠</div><div class='feature-body'><div class='eyebrow'>思维导图</div><h3>7 张导图，把一册书串起来</h3><p>6 张章节导图 + 1 张全册导图；点击章节展开知识点，再点知识点展开内容。</p></div><button class='btn btn-soft btn-sm' data-action='open-full-mindmap'>打开全册导图</button></div>" +
+      "<div class='feature-card feature-amber'><div class='feature-icon'>🧪</div><div class='feature-body'><div class='eyebrow'>互动实验</div><h3>动手做，比只看更明白</h3><p>" + DATA.chapters.length + " 个实验都能调参数、拖滑块、看现象；完成实验会记录进度。</p><div class='feature-meta'>已完成 " + expDone + '/' + DATA.chapters.length + "</div></div><a class='btn btn-amber btn-sm' href='#/chapter/" + suggested + "/experiment'>去实验台</a></div>" +
+      "<div class='feature-card feature-blue'><div class='feature-icon'>🧠</div><div class='feature-body'><div class='eyebrow'>思维导图</div><h3>" + (DATA.chapters.length + 1) + " 张导图，把一册书串起来</h3><p>" + DATA.chapters.length + " 张章节导图 + 1 张全册导图；点击章节展开知识点，再点知识点展开内容。</p></div><button class='btn btn-soft btn-sm' data-action='open-full-mindmap'>打开全册导图</button></div>" +
     '</div>' +
     "<div class='section-head'><div><h2 class='section-title'>徽章墙</h2><p class='section-sub'>不用和别人比，只和昨天的自己比。</p></div></div>" +
     "<div class='badge-grid'>" + badges + '</div>';
@@ -526,7 +531,7 @@
     const content = "<section class='content-card'>" + blocks + '</section>' +
       "<section class='demo-card' id='demo-card'><div class='demo-head'><div><div class='eyebrow'>动画演示</div><h2>" + demoTitle + "</h2></div><span class='demo-badge'>可动手</span></div>" + (demo.hint ? "<p class='demo-hint'>" + demo.hint + '</p>' : '') + "<div class='demo-stage' id='lesson-demo'></div></section>" +
       (examples ? "<section class='examples-card'><div class='examples-head'><div><div class='eyebrow'>例子拆解</div><h2>把知识放进生活里</h2></div><span class='note'>点“下一步”，一步一步看</span></div>" + examples + '</section>' : '') +
-      ((life || pitfalls) ? "<div class='lesson-extra-grid'>" + (life ? "<div class='life-card'><h3>🌱 生活里的物理</h3><ul>" + life + '</ul></div>' : '') + (pitfalls ? "<div class='pitfall-card'><h3>⚠️ 容易想错的地方</h3><ul>" + pitfalls + '</ul></div>' : '') + '</div>' : '') +
+      ((life || pitfalls) ? "<div class='lesson-extra-grid'>" + (life ? "<div class='life-card'><h3>🌱 生活里的" + (META.subjectName || '学科') + "</h3><ul>" + life + '</ul></div>' : '') + (pitfalls ? "<div class='pitfall-card'><h3>⚠️ 容易想错的地方</h3><ul>" + pitfalls + '</ul></div>' : '') + '</div>' : '') +
       "<section class='lesson-summary'><div class='eyebrow'>本节小结</div><h2>记住这几句</h2><p>" + (lesson.summary || '') + '</p>' + (keyPoints ? "<ul class='keypoint-list'>" + keyPoints + '</ul>' : '') + '</section>' +
       "<div class='lesson-actions'><button class='btn btn-primary btn-lg " + (done ? 'is-done' : '') + "' data-action='complete-lesson' data-chapter='" + c.id + "' data-lesson='" + lesson.id + "' " + (done ? 'disabled' : '') + '>' + (done ? '✓ 已学完本节' : '我学会了，标记完成') + '</button>' +
       (prev ? "<a class='btn btn-soft' href='#/chapter/" + c.id + "/lesson/" + prev.id + "'>← 上一节</a>" : '') +
@@ -576,7 +581,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = '小从同学-物理学习进度-' + dateKey(new Date()) + '.json';
+      a.download = '小从同学-' + (META.subjectName || '学科') + '学习进度-' + dateKey(new Date()) + '.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -670,7 +675,7 @@
       chapterId: null,
       title: DATA.fullMindMap ? DATA.fullMindMap.title : '八年级上册 · 全册思维导图',
       note: DATA.fullMindMap ? DATA.fullMindMap.note : '',
-      root: { type: 'root', id: 'root', title: DATA.fullMindMap ? DATA.fullMindMap.center : '八年级上册物理', sub: '6 章 · 点击章节展开', color: '#0F172A', children: chapters },
+      root: { type: 'root', id: 'root', title: DATA.fullMindMap ? DATA.fullMindMap.center : ((META.grade || '') + (META.subjectName || '')), sub: DATA.chapters.length + ' 章 · 点击章节展开', color: '#0F172A', children: chapters },
       columns: { root: 30, chapter: 300, kp: 570, item: 850 },
       allChapterIds: chapters.map((ch) => ch.id),
       allKpIds: chapters.reduce((acc, ch) => acc.concat(ch.children.map((k) => k.id)), [])

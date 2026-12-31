@@ -1,10 +1,15 @@
 window.APP_DATA = {
   "meta": {
     "studentName": "小从同学",
+    "subjectName": "物理",
     "appName": "小从同学的物理闯关",
+    "brandSub": "物理闯关 · 知识点讲解",
+    "pageTitle": "小从同学的物理闯关 · 知识点讲解",
     "grade": "八年级上册",
     "edition": "人教版（2024年修订版）",
-    "tagline": "知识点讲解 · 动画演示 · 互动实验"
+    "editionShort": "人教版（2024）",
+    "tagline": "知识点讲解 · 动画演示 · 互动实验",
+    "storageKey": "xiaocong_physics_v1"
   },
   "chapters": [
     {
