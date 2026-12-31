@@ -13,6 +13,9 @@
     CHAPTER_MAP[c.id] = c;
     (c.lessons || []).forEach((l, i) => { l.chapterId = c.id; l.index = i; LESSON_MAP[l.id] = l; });
   });
+  const VOLUME_LIST = Array.isArray(DATA.volumes) && DATA.volumes.length ? DATA.volumes.slice() : [{ id: 'v1', label: META.grade || '全部', short: META.grade || '全部', desc: '' }];
+  const VOLUME_MAP = {};
+  VOLUME_LIST.forEach((v) => { VOLUME_MAP[v.id] = v; });
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const appEl = () => document.getElementById('app');
@@ -21,9 +24,31 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const fmt = (v, n = 1) => Number(v).toFixed(n);
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function volumeOfChapter(c) {
+    if (c && c.volumeId && VOLUME_MAP[c.volumeId]) return VOLUME_MAP[c.volumeId];
+    return VOLUME_LIST[0] || null;
+  }
+  function chapterNumLabel(c) {
+    return (c.unitShort ? c.unitShort + ' · ' : '') + '第' + c.number + '章';
+  }
+  function chapterKicker(c, opts) {
+    opts = opts || {};
+    const parts = [];
+    const v = volumeOfChapter(c);
+    if (opts.volume !== false && v && v.label) parts.push(v.label);
+    if (c.unitShort) parts.push(c.unitShort);
+    parts.push('第' + c.number + '章');
+    return parts.join(' · ');
+  }
+  function chapterDataLabel(c) {
+    const v = volumeOfChapter(c);
+    return (v && v.short ? v.short + ' · ' : '') + chapterNumLabel(c) + ' ' + c.title;
+  }
   function relatedLessonId(chapterId) {
     const c = CHAPTER_MAP[chapterId];
-    if (c && c.relatedLesson) return c.relatedLesson;
+    if (!c) return null;
+    if (c.relatedLesson) return c.relatedLesson;
+    if (c.lessons && c.lessons.length) return c.lessons[0].id;
     const map = { ch1: 'ch1-l4', ch2: 'ch2-l2', ch3: 'ch3-l2', ch4: 'ch4-l2', ch5: 'ch5-l3', ch6: 'ch6-l3' };
     return map[chapterId] || null;
   }
@@ -178,7 +203,7 @@
     const c = CHAPTER_MAP[chapterId];
     const s = chapterStats(chapterId);
     showToast('已学完本节！');
-    if (c && s.total > 0 && s.progress >= 100) setTimeout(() => showToast('🎉 第' + c.number + '章全部学完啦！'), 700);
+    if (c && s.total > 0 && s.progress >= 100) setTimeout(() => showToast('🎉 ' + chapterNumLabel(c) + '全部学完啦！'), 700);
   }
   function updateLessonDoneUI(chapterId, lessonId) {
     const btn = document.querySelector("[data-action='complete-lesson']");
@@ -209,6 +234,7 @@
 
   /* ---------------- 路由与通用渲染 ---------------- */
   let route = { view: 'home' };
+  let volumeFilter = 'all';
   let experimentCleanup = null;
   let demoCleanup = null;
   let pendingConfirm = null;
@@ -303,7 +329,7 @@
     const foot = s.progress >= 100 ? '可以看导图复习' : s.done > 0 ? '继续学习' : '开始学习';
     return "<a class='chapter-card " + (recommended ? 'recommended' : '') + "' href='#/chapter/" + c.id + "' style='--accent:" + c.color + "'>" +
       "<div class='chapter-top'><div class='chapter-icon'>" + c.icon + "</div><div class='chapter-badges'>" + pill + expPill + '</div></div>' +
-      "<div class='chapter-num'>第 " + c.number + ' 章</div>' +
+      "<div class='chapter-num'>" + chapterNumLabel(c) + '</div>' +
       "<div class='chapter-title'>" + c.title + '</div>' +
       "<div class='chapter-sub'>" + c.subtitle + '</div>' +
       "<div class='mastery-row'><span>学习进度</span><strong>" + s.progress + '%</strong></div>' +
@@ -322,24 +348,33 @@
     const suggested = suggestedChapter();
     const sc = CHAPTER_MAP[suggested];
     const primary = !next
-      ? "<button class='btn btn-primary btn-lg' data-action='open-full-mindmap'>🎉 全部学完，打开全册导图</button>"
+      ? "<button class='btn btn-primary btn-lg' data-action='open-full-mindmap'>🎉 全部学完，打开分册导图</button>"
       : next.type === 'lesson'
-        ? "<a class='btn btn-primary btn-lg' href='#/chapter/" + next.chapter.id + "/lesson/" + next.lesson.id + "'>" + (state.lastLessonId ? '继续学习' : '开始学习') + "：第" + next.chapter.number + "章 · " + next.lesson.title + '</a>'
+        ? "<a class='btn btn-primary btn-lg' href='#/chapter/" + next.chapter.id + "/lesson/" + next.lesson.id + "'>" + (state.lastLessonId ? '继续学习' : '开始学习') + "：" + chapterNumLabel(next.chapter) + " · " + next.lesson.title + '</a>'
         : "<a class='btn btn-primary btn-lg' href='#/chapter/" + next.chapter.id + "/experiment'>🧪 去做实验：" + next.chapter.experiment.title + '</a>';
     const secondary = !next
-      ? "<a class='btn btn-ghost' href='#/chapter/ch1'>从第1章复习</a>"
+      ? "<a class='btn btn-ghost' href='#/chapter/" + (DATA.chapters[0] ? DATA.chapters[0].id : 'ch1') + "'>从第一章复习</a>"
       : next.type === 'lesson'
-        ? "<a class='btn btn-ghost' href='#/chapter/" + next.chapter.id + "'>看第" + next.chapter.number + "章目录</a>"
+        ? "<a class='btn btn-ghost' href='#/chapter/" + next.chapter.id + "'>看" + chapterNumLabel(next.chapter) + "目录</a>"
         : "<a class='btn btn-ghost' href='#/chapter/" + next.chapter.id + "'>回本章知识点</a>";
     let suggestion = '';
     if (!next) {
-      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🎉</div><div><h3>全部知识点和实验都学完啦</h3><p>可以打开全册思维导图，把 " + DATA.chapters.length + " 章串起来；也可以挑一节自己最不熟的再复习。</p></div></div><div class='suggestion-actions'><button class='btn btn-primary btn-sm' data-action='open-full-mindmap'>打开全册导图</button></div></div>";
+      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🎉</div><div><h3>全部知识点和实验都学完啦</h3><p>可以打开分册思维导图，把 " + VOLUME_LIST.length + " 册 " + DATA.chapters.length + " 章串起来；也可以挑一节自己最不熟的再复习。</p></div></div><div class='suggestion-actions'><button class='btn btn-primary btn-sm' data-action='open-full-mindmap'>打开分册导图</button></div></div>";
     } else if (next.type === 'lesson') {
-      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🧭</div><div><h3>今天从这一节开始</h3><p>第" + next.chapter.number + "章 · 第" + (next.lesson.index + 1) + "节《" + next.lesson.title + "》，约 " + (next.lesson.minutes || 7) + " 分钟。先看讲解，再玩动画，最后跟着例子拆解。</p></div></div><div class='suggestion-actions'><a class='btn btn-primary btn-sm' href='#/chapter/" + next.chapter.id + "/lesson/" + next.lesson.id + "'>去看讲解</a><button class='btn btn-soft btn-sm' data-action='open-mindmap' data-chapter='" + next.chapter.id + "'>看本章导图</button></div></div>";
+      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🧭</div><div><h3>今天从这一节开始</h3><p>" + chapterNumLabel(next.chapter) + " · 第" + (next.lesson.index + 1) + "节《" + next.lesson.title + "》，约 " + (next.lesson.minutes || 7) + " 分钟。先看讲解，再玩动画，最后跟着例子拆解。</p></div></div><div class='suggestion-actions'><a class='btn btn-primary btn-sm' href='#/chapter/" + next.chapter.id + "/lesson/" + next.lesson.id + "'>去看讲解</a><button class='btn btn-soft btn-sm' data-action='open-mindmap' data-chapter='" + next.chapter.id + "'>看本章导图</button></div></div>";
     } else {
-      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🧪</div><div><h3>这一章的实验还没做</h3><p>第" + next.chapter.number + "章《" + next.chapter.title + "》的互动实验正在等你，动手调一调，比只看更容易懂。</p></div></div><div class='suggestion-actions'><a class='btn btn-primary btn-sm' href='#/chapter/" + next.chapter.id + "/experiment'>去实验台</a><a class='btn btn-soft btn-sm' href='#/chapter/" + next.chapter.id + "'>回本章知识点</a></div></div>";
+      suggestion = "<div class='suggestion'><div class='suggestion-left'><div class='suggestion-icon'>🧪</div><div><h3>这一章的实验还没做</h3><p>" + chapterNumLabel(next.chapter) + "《" + next.chapter.title + "》的互动实验正在等你，动手调一调，比只看更容易懂。</p></div></div><div class='suggestion-actions'><a class='btn btn-primary btn-sm' href='#/chapter/" + next.chapter.id + "/experiment'>去实验台</a><a class='btn btn-soft btn-sm' href='#/chapter/" + next.chapter.id + "'>回本章知识点</a></div></div>";
     }
-    const cards = DATA.chapters.map((c) => renderChapterCard(c, suggested)).join('');
+    const activeMapVolume = volumeFilter !== 'all' ? volumeFilter : '';
+    const volumeTabs = "<div class='volume-tabs'><button class='btn btn-sm " + (volumeFilter === 'all' ? 'btn-primary' : 'btn-soft') + "' data-action='filter-volume' data-volume='all'>全部" + VOLUME_LIST.length + "册</button>" +
+      VOLUME_LIST.map((v) => "<button class='btn btn-sm " + (volumeFilter === v.id ? 'btn-primary' : 'btn-soft') + "' data-action='filter-volume' data-volume='" + v.id + "'>" + v.short + '</button>').join('') + '</div>';
+    const visibleVolumes = VOLUME_LIST.filter((v) => volumeFilter === 'all' || v.id === volumeFilter);
+    const volumeBlocks = visibleVolumes.map((v) => {
+      const chs = DATA.chapters.filter((c) => c.volumeId === v.id);
+      if (!chs.length) return '';
+      const lessonCount = chs.reduce((acc, c) => acc + ((c.lessons || []).length), 0);
+      return "<section class='volume-block' id='volume-" + v.id + "'><div class='volume-head'><div><div class='eyebrow'>第 " + (VOLUME_LIST.indexOf(v) + 1) + " 册 · " + chs.length + " 章 · " + lessonCount + " 节</div><h2 class='volume-title'>" + v.label + "</h2><p class='volume-desc'>" + v.desc + "</p></div><button class='btn btn-soft btn-sm' data-action='open-full-mindmap' data-volume='" + v.id + "'>🧠 本册导图</button></div><div class='chapter-grid'>" + chs.map((c) => renderChapterCard(c, suggested)).join('') + '</div></section>';
+    }).join('');
     const badges = BADGES.map((b) => {
       const ok = b.test();
       return "<div class='badge " + (ok ? '' : 'locked') + "'><div class='badge-icon'>" + b.icon + "</div><div><div class='badge-name'>" + b.name + "</div><div class='badge-desc'>" + b.desc + '</div></div></div>';
@@ -365,11 +400,11 @@
       "<div class='hero-ring-wrap'><div class='progress-ring' style='--p:" + overall + "'><div class='progress-ring-inner'><strong>" + overall + "%</strong><span>总学习进度</span></div></div><div class='ring-caption'>看讲解、玩动画、做实验，<br>进度会一点点涨起来。</div></div>" +
     '</section>' +
     suggestion + howto +
-    "<div class='section-head'><div><h2 class='section-title'>学习地图</h2><p class='section-sub'>" + DATA.chapters.length + " 章 · " + total + " 个知识点 · " + DATA.chapters.length + " 个互动实验 · 每节都有动画演示</p></div><button class='text-link' data-action='open-full-mindmap'>全册思维导图 →</button></div>" +
-    "<div class='chapter-grid'>" + cards + '</div>' +
+    "<div class='section-head'><div><h2 class='section-title'>学习地图</h2><p class='section-sub'>" + VOLUME_LIST.length + " 册 · " + DATA.chapters.length + " 章 · " + total + " 个知识点 · " + DATA.chapters.length + " 个互动实验 · 每节都有动画演示</p></div><button class='text-link' data-action='open-full-mindmap' data-volume='" + activeMapVolume + "'>分册思维导图 →</button></div>" +
+    volumeTabs + volumeBlocks +
     "<div class='feature-grid'>" +
       "<div class='feature-card feature-amber'><div class='feature-icon'>🧪</div><div class='feature-body'><div class='eyebrow'>互动实验</div><h3>动手做，比只看更明白</h3><p>" + DATA.chapters.length + " 个实验都能调参数、拖滑块、看现象；完成实验会记录进度。</p><div class='feature-meta'>已完成 " + expDone + '/' + DATA.chapters.length + "</div></div><a class='btn btn-amber btn-sm' href='#/chapter/" + suggested + "/experiment'>去实验台</a></div>" +
-      "<div class='feature-card feature-blue'><div class='feature-icon'>🧠</div><div class='feature-body'><div class='eyebrow'>思维导图</div><h3>" + (DATA.chapters.length + 1) + " 张导图，把一册书串起来</h3><p>" + DATA.chapters.length + " 张章节导图 + 1 张全册导图；点击章节展开知识点，再点知识点展开内容。</p></div><button class='btn btn-soft btn-sm' data-action='open-full-mindmap'>打开全册导图</button></div>" +
+      "<div class='feature-card feature-blue'><div class='feature-icon'>🧠</div><div class='feature-body'><div class='eyebrow'>思维导图</div><h3>" + (DATA.chapters.length + VOLUME_LIST.length) + " 张导图，把每一册都串起来</h3><p>" + DATA.chapters.length + " 张章节导图 + " + VOLUME_LIST.length + " 张分册导图；点击章节展开知识点，再点知识点展开内容。</p></div><button class='btn btn-soft btn-sm' data-action='open-full-mindmap'>打开分册导图</button></div>" +
     '</div>' +
     "<div class='section-head'><div><h2 class='section-title'>徽章墙</h2><p class='section-sub'>不用和别人比，只和昨天的自己比。</p></div></div>" +
     "<div class='badge-grid'>" + badges + '</div>';
@@ -387,7 +422,7 @@
     const startLabel = s.done === 0 ? '开始学习' : s.progress >= 100 ? '复习本章' : '继续学习';
     const goals = (c.goals || []).map((g) => '<li>' + g + '</li>').join('');
     const hero = "<div class='chapter-hero' style='--accent:" + c.color + "'>" +
-      "<div class='chapter-hero-left'><div class='icon-big'>" + c.icon + "</div><div><div class='eyebrow'>第 " + c.number + " 章 · " + lessons.length + " 节</div><h1>" + c.title + "</h1><p>" + c.subtitle + '</p>' +
+      "<div class='chapter-hero-left'><div class='icon-big'>" + c.icon + "</div><div><div class='eyebrow'>" + chapterKicker(c, { volume: true }) + " · " + lessons.length + " 节</div><h1>" + c.title + "</h1><p>" + c.subtitle + '</p>' +
       (c.bigIdea ? "<p class='chapter-bigidea'>" + c.bigIdea + '</p>' : '') +
       (goals ? "<ul class='goal-list'>" + goals + '</ul>' : '') +
       '</div></div>' +
@@ -503,7 +538,7 @@
       const done = isLessonDone(c.id, l.id);
       return "<li><a class='side-lesson " + (l.id === current.id ? 'current' : '') + "' href='#/chapter/" + c.id + "/lesson/" + l.id + "' data-sidebar-lesson='" + l.id + "'><span class='side-num'>" + (i + 1) + "</span><span class='side-title'>" + l.title + "</span><span class='side-check'>" + (done ? '✓' : '') + '</span></a></li>';
     }).join('');
-    return "<aside class='lesson-sidebar'><div class='sidebar-card'><div class='eyebrow'>本章目录</div><h3>第" + c.number + '章 ' + c.title + "</h3><ol class='side-lessons'>" + items + "</ol><div class='sidebar-progress'><div class='progress'><span data-lesson-chapter-progress style='width:" + cs.progress + "%'></span></div><span class='note' data-lesson-chapter-note>" + cs.done + '/' + cs.total + ' 知识点</span></div></div>' +
+    return "<aside class='lesson-sidebar'><div class='sidebar-card'><div class='eyebrow'>本章目录</div><h3>" + chapterNumLabel(c) + ' ' + c.title + "</h3><ol class='side-lessons'>" + items + "</ol><div class='sidebar-progress'><div class='progress'><span data-lesson-chapter-progress style='width:" + cs.progress + "%'></span></div><span class='note' data-lesson-chapter-note>" + cs.done + '/' + cs.total + ' 知识点</span></div></div>' +
       "<div class='sidebar-card'><div class='eyebrow'>本章工具</div><div class='sidebar-actions'><button class='btn btn-soft btn-sm' data-action='open-mindmap' data-chapter='" + c.id + "'>🧠 本章思维导图</button><a class='btn btn-soft btn-sm' href='#/chapter/" + c.id + "/experiment'>🧪 互动实验</a></div></div></aside>";
   }
   function renderLesson() {
@@ -518,18 +553,20 @@
     const cs = chapterStats(c.id);
     const tags = (lesson.tags || []).map((t) => "<span class='tag'>" + t + '</span>').join('');
     const hero = "<section class='lesson-hero' style='--accent:" + c.color + "'>" +
-      "<div class='lesson-hero-main'><div class='lesson-icon-big'>" + (lesson.icon || '📘') + "</div><div><div class='eyebrow'>第 " + c.number + ' 章 ' + c.title + ' · 第 ' + (idx + 1) + " 节</div><h1>" + lesson.title + "</h1><p class='lesson-intro'>" + (lesson.intro || '') + "</p><div class='lesson-meta'>" + tags + "<span class='tag tag-blue'>约 " + (lesson.minutes || 7) + " 分钟</span><button class='btn btn-soft btn-sm' data-action='scroll-demo'>🎬 先看动画</button></div></div></div>" +
+      "<div class='lesson-hero-main'><div class='lesson-icon-big'>" + (lesson.icon || '📘') + "</div><div><div class='eyebrow'>" + chapterKicker(c, { volume: true }) + ' ' + c.title + ' · 第 ' + (idx + 1) + " 节</div><h1>" + lesson.title + "</h1><p class='lesson-intro'>" + (lesson.intro || '') + "</p><div class='lesson-meta'>" + tags + "<span class='tag tag-blue'>约 " + (lesson.minutes || 7) + " 分钟</span><button class='btn btn-soft btn-sm' data-action='scroll-demo'>🎬 先看动画</button></div></div></div>" +
       "<div class='lesson-hero-side'><div class='lesson-side-label'>本节状态</div><div class='lesson-status-pill " + (done ? 'done' : '') + "' data-lesson-status>" + (done ? '✓ 已学完' : '○ 还没学完') + "</div><div class='lesson-side-label' style='margin-top:12px'>本章进度</div><div class='progress' style='width:100%'><span data-lesson-chapter-progress style='width:" + cs.progress + "%'></span></div><div class='note' data-lesson-chapter-note style='margin-top:5px'>" + cs.done + '/' + cs.total + ' 知识点 · 实验' + (cs.experimentDone ? '已完成' : '待做') + '</div></div>' +
     '</section>';
     const blocks = (lesson.blocks || []).map(renderBlock).join('');
     const demo = lesson.demo || {};
-    const demoTitle = String(demo.title || '动画演示').replace(/^动画演示[：:]\s*/, '');
+    const demoAvailable = !!(demo.key && DEMOS[demo.key]);
+    const demoTitle = demoAvailable ? String(demo.title || '动画演示').replace(/^动画演示[：:]\s*/, '') : '本节知识动画';
+    const demoHintText = demoAvailable ? (demo.hint || '') : '点站点跳着看，也可以让它自动把这一节的重点串起来讲一遍。';
     const examples = (lesson.examples || []).map(renderExample).join('');
     const life = (lesson.life || []).map((x) => '<li>' + x + '</li>').join('');
     const pitfalls = (lesson.pitfalls || []).map((x) => '<li>' + x + '</li>').join('');
     const keyPoints = (lesson.keyPoints || []).map((x) => '<li>' + x + '</li>').join('');
     const content = "<section class='content-card'>" + blocks + '</section>' +
-      "<section class='demo-card' id='demo-card'><div class='demo-head'><div><div class='eyebrow'>动画演示</div><h2>" + demoTitle + "</h2></div><span class='demo-badge'>可动手</span></div>" + (demo.hint ? "<p class='demo-hint'>" + demo.hint + '</p>' : '') + "<div class='demo-stage' id='lesson-demo'></div></section>" +
+      "<section class='demo-card' id='demo-card'><div class='demo-head'><div><div class='eyebrow'>动画演示</div><h2>" + demoTitle + "</h2></div><span class='demo-badge'>可动手</span></div>" + (demoHintText ? "<p class='demo-hint'>" + demoHintText + '</p>' : '') + "<div class='demo-stage' id='lesson-demo'></div></section>" +
       (examples ? "<section class='examples-card'><div class='examples-head'><div><div class='eyebrow'>例子拆解</div><h2>把知识放进生活里</h2></div><span class='note'>点“下一步”，一步一步看</span></div>" + examples + '</section>' : '') +
       ((life || pitfalls) ? "<div class='lesson-extra-grid'>" + (life ? "<div class='life-card'><h3>🌱 生活里的" + (META.subjectName || '学科') + "</h3><ul>" + life + '</ul></div>' : '') + (pitfalls ? "<div class='pitfall-card'><h3>⚠️ 容易想错的地方</h3><ul>" + pitfalls + '</ul></div>' : '') + '</div>' : '') +
       "<section class='lesson-summary'><div class='eyebrow'>本节小结</div><h2>记住这几句</h2><p>" + (lesson.summary || '') + '</p>' + (keyPoints ? "<ul class='keypoint-list'>" + keyPoints + '</ul>' : '') + '</section>' +
@@ -537,17 +574,26 @@
       (prev ? "<a class='btn btn-soft' href='#/chapter/" + c.id + "/lesson/" + prev.id + "'>← 上一节</a>" : '') +
       (next ? "<a class='btn btn-soft' href='#/chapter/" + c.id + "/lesson/" + next.id + "'>下一节：" + next.title + ' →</a>' : "<a class='btn btn-soft' href='#/chapter/" + c.id + "/experiment'>去做本章实验 →</a>") +
       "<a class='btn btn-soft' href='#/chapter/" + c.id + "'>回本章目录</a></div>";
-    return "<div class='page-head'><a class='back-link' href='#/chapter/" + c.id + "'>← 返回第" + c.number + "章</a><span class='crumb'>第" + (idx + 1) + '节 / 共 ' + lessons.length + " 节</span></div>" + hero + "<div class='lesson-layout'><article class='lesson-content'>" + content + '</article>' + renderLessonSidebar(c, lesson, cs) + '</div>';
+    return "<div class='page-head'><a class='back-link' href='#/chapter/" + c.id + "'>← 返回" + chapterNumLabel(c) + "</a><span class='crumb'>第" + (idx + 1) + '节 / 共 ' + lessons.length + " 节</span></div>" + hero + "<div class='lesson-layout'><article class='lesson-content'>" + content + '</article>' + renderLessonSidebar(c, lesson, cs) + '</div>';
+  }
+  function startAutoDemo(lesson, stage, ctx) {
+    if (typeof window.XC_AUTODEMO === 'function') {
+      try { demoCleanup = window.XC_AUTODEMO(lesson, stage, ctx) || null; return; } catch (e) { console.error(e); }
+    }
+    stage.innerHTML = "<p class='note'>这个动画还在准备中，可以先看讲解和例子。</p>";
   }
   function initLessonDemo(lesson) {
     const stage = document.getElementById('lesson-demo');
     if (!stage) return;
     const key = lesson.demo && lesson.demo.key;
     const fn = key && DEMOS[key];
-    if (!fn) { stage.innerHTML = "<p class='note'>这个动画还在准备中，可以先看讲解和例子。</p>"; return; }
     const ctx = { chapterId: lesson.chapterId, lessonId: lesson.id, toast: showToast, recordActivity };
+    if (!fn) { startAutoDemo(lesson, stage, ctx); return; }
     try { demoCleanup = fn(stage, ctx) || null; }
-    catch (e) { console.error(e); stage.innerHTML = "<p class='note'>动画加载遇到问题，可以先看讲解。</p>"; }
+    catch (e) {
+      console.error(e);
+      startAutoDemo(lesson, stage, ctx);
+    }
   }
   function renderNotFound(msg) {
     return "<div class='page-head'><a class='back-link' href='#/home'>← 返回学习地图</a></div><div class='empty-state'><div class='emoji'>🧭</div><h3>" + msg + "</h3><p>可能是链接写错了，回学习地图重新选一节吧。</p><a class='btn btn-primary' href='#/home'>回学习地图</a></div>";
@@ -562,7 +608,7 @@
     const expDone = experimentCount();
     const rows = DATA.chapters.map((c) => {
       const s = chapterStats(c.id);
-      return "<div class='chapter-progress-row'><div class='chapter-progress-name'><span class='chapter-progress-dot' style='background:" + c.color + "'></span>第" + c.number + '章 ' + c.title + "</div><div class='chapter-progress-bar'><div class='progress'><span style='width:" + s.progress + "%;background:" + c.color + "'></span></div></div><div class='chapter-progress-meta'>" + s.done + '/' + s.total + ' 知识点 · ' + (s.experimentDone ? '实验 ✓' : '实验 ○') + '</div></div>';
+      return "<div class='chapter-progress-row'><div class='chapter-progress-name'><span class='chapter-progress-dot' style='background:" + c.color + "'></span>" + chapterDataLabel(c) + "</div><div class='chapter-progress-bar'><div class='progress'><span style='width:" + s.progress + "%;background:" + c.color + "'></span></div></div><div class='chapter-progress-meta'>" + s.done + '/' + s.total + ' 知识点 · ' + (s.experimentDone ? '实验 ✓' : '实验 ○') + '</div></div>';
     }).join('');
     return "<div class='page-head'><a class='back-link' href='#/home'>← 返回首页</a></div>" +
       "<div class='review-head'><div><div class='eyebrow'>学习数据</div><h1>进度与备份</h1><p>所有数据只保存在这台设备的浏览器里，不上传网络。</p></div></div>" +
@@ -665,17 +711,20 @@
       allKpIds: kps.map((k) => k.id)
     };
   }
-  function buildFullMapContext() {
-    const chapters = DATA.chapters.map((c) => {
+  function buildFullMapContext(volumeId) {
+    const vol = VOLUME_MAP[volumeId] || VOLUME_LIST[0] || null;
+    const list = DATA.chapters.filter((c) => !vol || c.volumeId === vol.id);
+    const chapters = list.map((c) => {
       const kps = buildKpNodes(c, [c.color]);
-      return { type: 'chapter', id: c.id, title: '第' + c.number + '章 ' + c.title, sub: kps.length + ' 个知识点', color: c.color, children: kps };
+      return { type: 'chapter', id: c.id, title: '第' + c.number + '章 ' + c.title, sub: (c.unitShort ? c.unitShort + ' · ' : '') + kps.length + ' 个知识点', color: c.color, children: kps };
     });
     return {
       mode: 'full',
       chapterId: null,
-      title: DATA.fullMindMap ? DATA.fullMindMap.title : '八年级上册 · 全册思维导图',
+      volumeId: vol ? vol.id : null,
+      title: (vol ? vol.label : (META.grade || '')) + ' · 思维导图',
       note: DATA.fullMindMap ? DATA.fullMindMap.note : '',
-      root: { type: 'root', id: 'root', title: DATA.fullMindMap ? DATA.fullMindMap.center : ((META.grade || '') + (META.subjectName || '')), sub: DATA.chapters.length + ' 章 · 点击章节展开', color: '#0F172A', children: chapters },
+      root: { type: 'root', id: 'root', title: (vol ? vol.label : (META.grade || '')) + (META.subjectName || ''), sub: chapters.length + ' 章 · 点击章节展开', color: '#0F172A', children: chapters },
       columns: { root: 30, chapter: 300, kp: 570, item: 850 },
       allChapterIds: chapters.map((ch) => ch.id),
       allKpIds: chapters.reduce((acc, ch) => acc.concat(ch.children.map((k) => k.id)), [])
@@ -840,13 +889,22 @@
     openModal("<div class='modal-head'><div><div class='eyebrow'>思维导图</div><h2>" + c.mindmap.title + "</h2></div><button class='modal-close' data-action='close-modal' aria-label='关闭'>×</button></div><div class='modal-body'>" + mindmapModalHTML(mindmapContext) + "</div><div class='modal-foot'><button class='btn btn-soft' data-action='close-modal'>关闭</button></div>", false, true);
     scrollMindMapToCenter();
   }
-  function openFullMindMap() {
-    const mm = DATA.fullMindMap;
-    if (!mm) return;
+  function openFullMindMap(volumeId) {
+    let id = volumeId;
+    if (!id || !VOLUME_MAP[id]) {
+      if ((route.view === 'chapter' || route.view === 'lesson') && CHAPTER_MAP[route.chapterId]) id = CHAPTER_MAP[route.chapterId].volumeId;
+      else {
+        const sc = CHAPTER_MAP[suggestedChapter()];
+        if (sc && sc.volumeId) id = sc.volumeId;
+      }
+    }
+    if (!id || !VOLUME_MAP[id]) id = VOLUME_LIST[0] && VOLUME_LIST[0].id;
     mindmapExpanded.chapters.clear();
     mindmapExpanded.kps.clear();
-    mindmapContext = buildFullMapContext();
-    openModal("<div class='modal-head'><div><div class='eyebrow'>思维导图</div><h2>" + mm.title + "</h2></div><button class='modal-close' data-action='close-modal' aria-label='关闭'>×</button></div><div class='modal-body'>" + mindmapModalHTML(mindmapContext) + "</div><div class='modal-foot'><button class='btn btn-soft' data-action='close-modal'>关闭</button></div>", false, true);
+    mindmapContext = buildFullMapContext(id);
+    const mm = mindmapContext;
+    const tabs = "<div class='mm-volume-tabs'>" + VOLUME_LIST.map((v) => "<button class='btn btn-sm " + (v.id === id ? 'btn-primary' : 'btn-soft') + "' data-action='mm-volume' data-volume='" + v.id + "'>" + v.label + '</button>').join('') + '</div>';
+    openModal("<div class='modal-head'><div><div class='eyebrow'>分册思维导图</div><h2>" + mm.title + "</h2></div><button class='modal-close' data-action='close-modal' aria-label='关闭'>×</button></div><div class='modal-body'>" + tabs + mindmapModalHTML(mindmapContext) + "</div><div class='modal-foot'><button class='btn btn-soft' data-action='close-modal'>关闭</button></div>", false, true);
     scrollMindMapToCenter();
   }
 
@@ -862,7 +920,15 @@
     }
     if (action === 'confirm-action') { confirmAction(); return; }
     if (action === 'open-mindmap') { openMindMap(el.dataset.chapter); return; }
-    if (action === 'open-full-mindmap') { openFullMindMap(); return; }
+    if (action === 'open-full-mindmap') { openFullMindMap(el.dataset.volume); return; }
+    if (action === 'mm-volume') { openFullMindMap(el.dataset.volume); return; }
+    if (action === 'filter-volume') {
+      volumeFilter = el.dataset.volume || 'all';
+      render();
+      const tabsEl = document.querySelector('.volume-tabs');
+      if (tabsEl) tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (action === 'mm-toggle') { toggleMindmapNode(el.getAttribute('data-kind'), el.getAttribute('data-id')); return; }
     if (action === 'mm-expand-all') { expandAllMindmap(); return; }
     if (action === 'mm-collapse-all') { collapseAllMindmap(); return; }

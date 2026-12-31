@@ -5,12 +5,32 @@ window.APP_DATA = {
     "appName": "小从同学的物理闯关",
     "brandSub": "物理闯关 · 知识点讲解",
     "pageTitle": "小从同学的物理闯关 · 知识点讲解",
-    "grade": "八年级上册",
+    "grade": "八～九年级",
     "edition": "人教版（2024年修订版）",
     "editionShort": "人教版（2024）",
     "tagline": "知识点讲解 · 动画演示 · 互动实验",
     "storageKey": "xiaocong_physics_v1"
   },
+  "volumes": [
+    {
+      "id": "p8a",
+      "label": "八年级上册",
+      "short": "八上",
+      "desc": "机械运动 · 声现象 · 物态变化 · 光现象 · 透镜 · 质量与密度"
+    },
+    {
+      "id": "p8b",
+      "label": "八年级下册",
+      "short": "八下",
+      "desc": "力 · 运动和力 · 压强 · 浮力 · 功和机械能 · 简单机械"
+    },
+    {
+      "id": "p9a",
+      "label": "九年级全一册",
+      "short": "九全",
+      "desc": "内能 · 电学 · 电与磁 · 电磁波 · 能源"
+    }
+  ],
   "chapters": [
     {
       "id": "ch1",
@@ -66,7 +86,11 @@ window.APP_DATA = {
       },
       "lessons": [],
       "bigIdea": "",
-      "goals": []
+      "goals": [],
+      "volumeId": "p8a",
+      "volume": "八年级上册",
+      "volumeShort": "八上",
+      "relatedLesson": "ch1-l4"
     },
     {
       "id": "ch2",
@@ -133,7 +157,11 @@ window.APP_DATA = {
       },
       "lessons": [],
       "bigIdea": "",
-      "goals": []
+      "goals": [],
+      "volumeId": "p8a",
+      "volume": "八年级上册",
+      "volumeShort": "八上",
+      "relatedLesson": "ch2-l2"
     },
     {
       "id": "ch3",
@@ -198,7 +226,11 @@ window.APP_DATA = {
       },
       "lessons": [],
       "bigIdea": "",
-      "goals": []
+      "goals": [],
+      "volumeId": "p8a",
+      "volume": "八年级上册",
+      "volumeShort": "八上",
+      "relatedLesson": "ch3-l2"
     },
     {
       "id": "ch4",
@@ -267,7 +299,11 @@ window.APP_DATA = {
       },
       "lessons": [],
       "bigIdea": "",
-      "goals": []
+      "goals": [],
+      "volumeId": "p8a",
+      "volume": "八年级上册",
+      "volumeShort": "八上",
+      "relatedLesson": "ch4-l2"
     },
     {
       "id": "ch5",
@@ -334,7 +370,11 @@ window.APP_DATA = {
       },
       "lessons": [],
       "bigIdea": "",
-      "goals": []
+      "goals": [],
+      "volumeId": "p8a",
+      "volume": "八年级上册",
+      "volumeShort": "八上",
+      "relatedLesson": "ch5-l3"
     },
     {
       "id": "ch6",
@@ -394,12 +434,448 @@ window.APP_DATA = {
       },
       "lessons": [],
       "bigIdea": "",
+      "goals": [],
+      "volumeId": "p8a",
+      "volume": "八年级上册",
+      "volumeShort": "八上",
+      "relatedLesson": "ch6-l3"
+    },
+    {
+      "id": "ph7",
+      "number": 7,
+      "title": "力",
+      "icon": "💪",
+      "color": "#DC2626",
+      "subtitle": "力、弹力、重力",
+      "volumeId": "p8b",
+      "volume": "八年级下册",
+      "volumeShort": "八下",
+      "relatedLesson": "ph7-l1",
+      "experiment": {
+        "id": "exp7",
+        "title": "弹簧测力计与重力",
+        "desc": "拉动弹簧、挂上不同质量的钩码，观察弹力、重力与质量的关系。",
+        "tag": "测量实验"
+      },
+      "mindmap": {
+        "title": "第7章 力 · 思维导图",
+        "center": "第7章 力",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph8",
+      "number": 8,
+      "title": "运动和力",
+      "icon": "🏃",
+      "color": "#2563EB",
+      "subtitle": "牛顿第一定律、二力平衡、摩擦力、力的合成",
+      "volumeId": "p8b",
+      "volume": "八年级下册",
+      "volumeShort": "八下",
+      "relatedLesson": "ph8-l1",
+      "experiment": {
+        "id": "exp8",
+        "title": "阻力对物体运动的影响",
+        "desc": "让小车从同一高度滑下，改变接触面的粗糙程度，比较滑行距离。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第8章 运动和力 · 思维导图",
+        "center": "第8章 运动和力",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph9",
+      "number": 9,
+      "title": "压强",
+      "icon": "🧱",
+      "color": "#7C3AED",
+      "subtitle": "压强、液体压强、大气压强、流体压强",
+      "volumeId": "p8b",
+      "volume": "八年级下册",
+      "volumeShort": "八下",
+      "relatedLesson": "ph9-l1",
+      "experiment": {
+        "id": "exp9",
+        "title": "压强实验室",
+        "desc": "改变压力和受力面积，再探究液体压强与深度、密度的关系。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第9章 压强 · 思维导图",
+        "center": "第9章 压强",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph10",
+      "number": 10,
+      "title": "浮力",
+      "icon": "🌊",
+      "color": "#0891B2",
+      "subtitle": "浮力、阿基米德原理、浮沉条件及应用",
+      "volumeId": "p8b",
+      "volume": "八年级下册",
+      "volumeShort": "八下",
+      "relatedLesson": "ph10-l1",
+      "experiment": {
+        "id": "exp10",
+        "title": "浮力与阿基米德原理",
+        "desc": "用弹簧测力计和溢水杯，比较浮力大小与排开液体所受的重力。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第10章 浮力 · 思维导图",
+        "center": "第10章 浮力",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph11",
+      "number": 11,
+      "title": "功和机械能",
+      "icon": "⚙️",
+      "color": "#EA580C",
+      "subtitle": "功、功率、动能和势能、机械能转化",
+      "volumeId": "p8b",
+      "volume": "八年级下册",
+      "volumeShort": "八下",
+      "relatedLesson": "ph11-l1",
+      "experiment": {
+        "id": "exp11",
+        "title": "动能大小的影响因素",
+        "desc": "改变小球的质量和速度，观察它推动木块移动的距离。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第11章 功和机械能 · 思维导图",
+        "center": "第11章 功和机械能",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph12",
+      "number": 12,
+      "title": "简单机械",
+      "icon": "⚖️",
+      "color": "#059669",
+      "subtitle": "杠杆、滑轮、机械效率",
+      "volumeId": "p8b",
+      "volume": "八年级下册",
+      "volumeShort": "八下",
+      "relatedLesson": "ph12-l1",
+      "experiment": {
+        "id": "exp12",
+        "title": "简单机械实验台",
+        "desc": "调节杠杆两边的力和力臂，再换用滑轮组，比较省力情况与机械效率。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第12章 简单机械 · 思维导图",
+        "center": "第12章 简单机械",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph13",
+      "number": 13,
+      "title": "内能",
+      "icon": "🔥",
+      "color": "#EA580C",
+      "subtitle": "热量、比热容、分子动理论、内能",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph13-l1",
+      "experiment": {
+        "id": "exp13",
+        "title": "比较不同物质的吸热能力",
+        "desc": "用相同热源加热水和食用油，记录温度变化，比较比热容。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第13章 内能 · 思维导图",
+        "center": "第13章 内能",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph14",
+      "number": 14,
+      "title": "内能的利用",
+      "icon": "🚂",
+      "color": "#DC2626",
+      "subtitle": "能量转化与守恒、热机、热机效率",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph14-l1",
+      "experiment": {
+        "id": "exp14",
+        "title": "热机效率模拟",
+        "desc": "调节燃料、散热和摩擦损耗，观察热机能量流向和效率变化。",
+        "tag": "模拟实验"
+      },
+      "mindmap": {
+        "title": "第14章 内能的利用 · 思维导图",
+        "center": "第14章 内能的利用",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph15",
+      "number": 15,
+      "title": "电流和电路",
+      "icon": "💡",
+      "color": "#D97706",
+      "subtitle": "两种电荷、电流和电路、串联与并联、电流规律",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph15-l1",
+      "experiment": {
+        "id": "exp15",
+        "title": "连接串联和并联电路",
+        "desc": "动手搭建电路，观察灯泡、开关和电流表在不同连接方式中的表现。",
+        "tag": "电学实验"
+      },
+      "mindmap": {
+        "title": "第15章 电流和电路 · 思维导图",
+        "center": "第15章 电流和电路",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph16",
+      "number": 16,
+      "title": "电压 电阻",
+      "icon": "🔋",
+      "color": "#2563EB",
+      "subtitle": "电压、电压规律、电阻、变阻器",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph16-l1",
+      "experiment": {
+        "id": "exp16",
+        "title": "电压、电阻与变阻器",
+        "desc": "改变电源电压、电阻和滑动变阻器滑片，观察电表示数。",
+        "tag": "电学实验"
+      },
+      "mindmap": {
+        "title": "第16章 电压 电阻 · 思维导图",
+        "center": "第16章 电压 电阻",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph17",
+      "number": 17,
+      "title": "欧姆定律",
+      "icon": "📈",
+      "color": "#7C3AED",
+      "subtitle": "电流与电压电阻的关系、欧姆定律、电阻测量",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph17-l1",
+      "experiment": {
+        "id": "exp17",
+        "title": "探究电流与电压、电阻的关系",
+        "desc": "控制变量，记录电流、电压、电阻的数据，找出变化规律。",
+        "tag": "探究实验"
+      },
+      "mindmap": {
+        "title": "第17章 欧姆定律 · 思维导图",
+        "center": "第17章 欧姆定律",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph18",
+      "number": 18,
+      "title": "电功率",
+      "icon": "⚡",
+      "color": "#DB2777",
+      "subtitle": "电能、电功率、焦耳定律",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph18-l1",
+      "experiment": {
+        "id": "exp18",
+        "title": "测量小灯泡的电功率",
+        "desc": "调节灯泡两端电压，观察亮度并计算实际功率。",
+        "tag": "测量实验"
+      },
+      "mindmap": {
+        "title": "第18章 电功率 · 思维导图",
+        "center": "第18章 电功率",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph19",
+      "number": 19,
+      "title": "生活用电",
+      "icon": "🏠",
+      "color": "#0891B2",
+      "subtitle": "安全用电、家庭电路",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph19-l1",
+      "experiment": {
+        "id": "exp19",
+        "title": "家庭电路与安全用电",
+        "desc": "搭建家庭电路，调整用电器功率和保护装置，观察过载与触电风险。",
+        "tag": "模拟实验"
+      },
+      "mindmap": {
+        "title": "第19章 生活用电 · 思维导图",
+        "center": "第19章 生活用电",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph20",
+      "number": 20,
+      "title": "电与磁",
+      "icon": "🧲",
+      "color": "#059669",
+      "subtitle": "磁场、电生磁、电磁铁、电动机、磁生电",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph20-l1",
+      "experiment": {
+        "id": "exp20",
+        "title": "电生磁、电动机与发电机",
+        "desc": "改变电流方向、匝数和磁场，观察电磁铁、电动机和发电机的变化。",
+        "tag": "电磁实验"
+      },
+      "mindmap": {
+        "title": "第20章 电与磁 · 思维导图",
+        "center": "第20章 电与磁",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph21",
+      "number": 21,
+      "title": "电磁波及其应用",
+      "icon": "📡",
+      "color": "#7C3AED",
+      "subtitle": "电磁波、广播电视与移动通信、卫星与光纤通信",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph21-l1",
+      "experiment": {
+        "id": "exp21",
+        "title": "电磁波与通信",
+        "desc": "调节频率和波长，观察电磁波传播和不同通信方式。",
+        "tag": "模拟实验"
+      },
+      "mindmap": {
+        "title": "第21章 电磁波及其应用 · 思维导图",
+        "center": "第21章 电磁波及其应用",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
+      "goals": []
+    },
+    {
+      "id": "ph22",
+      "number": 22,
+      "title": "能源与可持续发展",
+      "icon": "🌍",
+      "color": "#16A34A",
+      "subtitle": "能源现状与挑战、新能源、节能",
+      "volumeId": "p9a",
+      "volume": "九年级全一册",
+      "volumeShort": "九全",
+      "relatedLesson": "ph22-l1",
+      "experiment": {
+        "id": "exp22",
+        "title": "能源与可持续发展",
+        "desc": "调整能源结构、节能措施，观察能源消耗与碳排放的变化。",
+        "tag": "模拟实验"
+      },
+      "mindmap": {
+        "title": "第22章 能源与可持续发展 · 思维导图",
+        "center": "第22章 能源与可持续发展",
+        "branches": [],
+        "note": ""
+      },
+      "lessons": [],
+      "bigIdea": "",
       "goals": []
     }
   ],
   "fullMindMap": {
-    "title": "八年级上册 · 全册思维导图",
-    "center": "八年级上册物理",
+    "title": "分册思维导图",
+    "center": "初中物理",
     "branches": [
       {
         "title": "第1章 机械运动",
@@ -456,6 +932,6 @@ window.APP_DATA = {
         ]
       }
     ],
-    "note": "先看章节，再展开知识点，最后看具体内容；考前用导图把整册串一遍。"
+    "note": "先选一册，再展开章节与知识点；每册的导图把本册内容串起来。"
   }
 };

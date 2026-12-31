@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
   <title>小从同学的学习网站</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
   <style>
     :root { --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f3f6fb; --primary: #2563eb; --green: #059669; --purple: #7c3aed; --font: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif; }
     * { box-sizing: border-box; }
@@ -67,24 +68,24 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="brand"><span class="mark">⚡</span><span>小从同学<small>学习网站 · 八年级</small></span></div>
+      <div class="brand"><span class="mark">⚡</span><span>小从同学<small>学习网站 · 初中</small></span></div>
       <span class="top-note">知识点讲解 · 动画演示 · 互动实验</span>
     </header>
     <section class="hero">
       <div>
-        <div class="eyebrow">八年级 · 知识点讲解</div>
+        <div class="eyebrow">初中 · 知识点讲解</div>
         <h1>今天想学哪一科？</h1>
         <p>不急着赶进度，把每个知识点看懂更重要。每科都有讲解、动画、生活例子和互动实验；点进去就能学。</p>
       </div>
       <div class="hero-badge">📚<span>2 门学科</span></div>
     </section>
-    <div class="section-title"><div><h2>选择学科</h2><p>物理、生物已经上线；以后还会加入更多学科。</p></div></div>
+    <div class="section-title"><div><h2>选择学科</h2><p>物理（八～九年级）、生物（七～八年级）已按人教版新教材目录补全；以后还会加入更多学科。</p></div></div>
     <section class="subject-grid">
       <a class="subject-card physics" data-subject="physics" href="./physics/">
         <div class="card-top"><span class="subject-icon">⚡</span><span class="subject-tag">物理</span></div>
         <h2>物理</h2>
-        <p class="subject-sub">八年级上册 · 人教版（2024年修订版）</p>
-        <p class="subject-desc">28 个知识点 · 28 个动画 · 6 个互动实验 · 7 张思维导图</p>
+        <p class="subject-sub">八～九年级 · 人教版（2024年修订版）</p>
+        <p class="subject-desc">3 册 22 章 · 92 个知识点 · 92 个动画 · 22 个互动实验 · 25 张思维导图</p>
         <div class="progress-row"><span>学习进度</span><strong data-progress="physics">0%</strong></div>
         <div class="progress"><span data-bar="physics" style="width:0%"></span></div>
         <div class="card-foot"><span data-meta="physics">还没有开始</span><span class="enter">进入物理 →</span></div>
@@ -92,8 +93,8 @@
       <a class="subject-card biology" data-subject="biology" href="./biology/">
         <div class="card-top"><span class="subject-icon">🧬</span><span class="subject-tag">生物</span></div>
         <h2>生物</h2>
-        <p class="subject-sub">八年级上册 · 人教版（2025秋版）</p>
-        <p class="subject-desc">15 个知识点 · 15 个动画 · 4 个互动实验 · 5 张思维导图</p>
+        <p class="subject-sub">七～八年级 · 人教版（2024/2025版）</p>
+        <p class="subject-desc">4 册 22 章 · 72 个知识点 · 72 个动画 · 22 个互动实验 · 26 张思维导图</p>
         <div class="progress-row"><span>学习进度</span><strong data-progress="biology">0%</strong></div>
         <div class="progress"><span data-bar="biology" style="width:0%"></span></div>
         <div class="card-foot"><span data-meta="biology">还没有开始</span><span class="enter">进入生物 →</span></div>
@@ -119,8 +120,8 @@
         }
       }
       var config = {
-        physics: { key: 'xiaocong_physics_v1', totalLessons: 28, totalExperiments: 6 },
-        biology: { key: 'xiaocong_biology_v1', totalLessons: 15, totalExperiments: 4 }
+        physics: { key: 'xiaocong_physics_v1', totalLessons: 92, totalExperiments: 22 },
+        biology: { key: 'xiaocong_biology_v1', totalLessons: 72, totalExperiments: 22 }
       };
       function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
       Object.keys(config).forEach(function (name) {
