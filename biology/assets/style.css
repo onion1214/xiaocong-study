@@ -850,7 +850,7 @@ button.nav-link { border: 0; background: transparent; cursor: pointer; font-fami
 /* ============================================================
    全学段多册：分册筛选、分册导图、公共动画/实验工具
    ============================================================ */
-.volume-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 20px; }
+.volume-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 20px; scroll-margin-top: 86px; }
 .volume-tabs .btn { border-radius: 999px; }
 .volume-block { margin: 26px 0 36px; scroll-margin-top: 86px; }
 .volume-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
