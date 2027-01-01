@@ -240,11 +240,27 @@
   let pendingConfirm = null;
 
   function parseRoute() {
-    const raw = (location.hash || '#/home').replace(/^#\/?/, '');
+    let raw = (location.hash || '#/home').replace(/^#\/?/, '');
+    let q = '';
+    const qi = raw.indexOf('?');
+    if (qi >= 0) {
+      const qs = raw.slice(qi + 1);
+      raw = raw.slice(0, qi);
+      const pairs = qs.split('&');
+      for (let i = 0; i < pairs.length; i++) {
+        const eq = pairs[i].indexOf('=');
+        const key = eq >= 0 ? pairs[i].slice(0, eq) : pairs[i];
+        if (key === 'q') {
+          const val = eq >= 0 ? pairs[i].slice(eq + 1) : '';
+          try { q = decodeURIComponent(val.replace(/\+/g, ' ')); } catch (err) { q = ''; }
+          break;
+        }
+      }
+    }
     const parts = raw.split('/').filter(Boolean);
     if (!parts.length || parts[0] === 'home') return { view: 'home' };
     if (parts[0] === 'chapter' && parts[1] && CHAPTER_MAP[parts[1]]) {
-      if (parts[2] === 'lesson' && parts[3]) return { view: 'lesson', chapterId: parts[1], lessonId: parts[3] };
+      if (parts[2] === 'lesson' && parts[3]) return { view: 'lesson', chapterId: parts[1], lessonId: parts[3], q };
       if (parts[2] === 'experiment') return { view: 'chapter', chapterId: parts[1], tab: 'experiment' };
       return { view: 'chapter', chapterId: parts[1], tab: 'lessons' };
     }
@@ -280,6 +296,7 @@
     const link = (href, label, active) => "<a class='nav-link " + (active ? 'active' : '') + "' href='" + href + "'>" + label + '</a>';
     return "<header class='site-header'><div class='header-inner'><a class='brand' href='#/home'><span class='brand-mark'>⚡</span><span class='brand-text'>小从同学<small>" + (META.brandSub || ((META.subjectName || '学科') + '闯关 · 知识点讲解')) + "</small></span></a><nav class='nav'>" +
       link('#/home', '🏠 首页', activeHome) +
+      "<button type='button' class='nav-link xc-nav-search' data-xc-search-open aria-label='搜索知识点'>🔍 <span class='xc-nav-search-text'>搜索</span></button>" +
       "<button class='nav-link' data-action='open-full-mindmap'>🧠 思维导图</button>" +
       link('#/data', '⚙️ 数据', view === 'data') +
       link('../index.html', '🏫 总站', false) +
@@ -310,6 +327,9 @@
         recordActivity();
         if (state.lastLessonId !== lesson.id) { state.lastLessonId = lesson.id; saveState(); }
         initLessonDemo(lesson);
+        if (route.q && window.XC_SEARCH && window.XC_SEARCH.highlightLesson) {
+          try { window.XC_SEARCH.highlightLesson(route.q); } catch (e) {}
+        }
       }
     }
     if (route.view === 'data') {
@@ -390,6 +410,7 @@
         "<h1>" + greeting() + '，小从同学 👋</h1>' +
         '<p>先别急着赶进度，把每个知识点看懂更重要。每节都有动画演示、生活例子和可以动手的小实验；看不懂的地方，就多拖一拖、多试几次。</p>' +
         "<div class='hero-actions'>" + primary + secondary + '</div>' +
+        "<button type='button' class='xc-hero-search' data-xc-search-open aria-label='搜索知识点'><span class='xc-hero-search-icon' aria-hidden='true'>🔍</span><span class='xc-hero-search-text'>搜索知识点：浮力、光合作用、欧姆定律…</span><kbd>Ctrl / ⌘ K</kbd></button>" +
         "<div class='hero-stats'>" +
           "<div class='hero-stat'><strong>" + done + '/' + total + '</strong><span>已学知识点</span></div>' +
           "<div class='hero-stat'><strong>" + expDone + '/' + DATA.chapters.length + '</strong><span>互动实验</span></div>' +
